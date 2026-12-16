@@ -165,9 +165,9 @@ Diese Namen gelten für die CI/CD-Pipeline (GitHub Actions). Änderungen nur nac
 | `spotbugs` | SpotBugs mit Find Security Bugs | vorhanden |
 | `eslint` | ESLint (installiert vorher `frontend/node_modules` mit `npm ci`) | vorhanden |
 | `linting` | alle vier Linter | vorhanden |
-| `native-deps`, `native` | Native Image bauen (GraalVM) | Phase 1 |
-| `image` | Docker Image bauen | Phase 1 |
-| `registry-login`, `push` | Image nach ghcr.io hochladen | Phase 1 |
+| `native-deps`, `native` | Native Image bauen (GraalVM) | vorhanden |
+| `image` | Docker Image bauen | vorhanden |
+| `registry-login`, `push` | Image nach ghcr.io hochladen | vorhanden |
 | `deploy` | Backend per SSH auf dem Server starten | Phase 2 |
 
 ### Workflows (`.github/workflows/`)
