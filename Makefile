@@ -1,4 +1,4 @@
-.PHONY: test clean compile checkstyle pmd spotbugs eslint linting native-deps native image registry-login push
+.PHONY: test clean compile checkstyle pmd spotbugs eslint linting native-deps native image registry-login push frontend-build
 
 # --- Backend Image (Werte koennen per Umgebungsvariable ueberschrieben werden) ---
 REGISTRY ?= ghcr.io
@@ -6,6 +6,7 @@ IMAGE    ?= $(REGISTRY)/isnteer-sluz/m324-grade-compass/backend
 TAG      ?= $(shell git rev-parse --short HEAD)
 DB_URL   ?= jdbc:postgresql://localhost:5432/gcdb
 DB_USER  ?= gcdbUser
+BASE_HREF ?= /m324-grade-compass/
 
 # --- Software Tests (Backend, JaCoCo-Report in backend/target/site/jacoco) ---
 test:
@@ -29,6 +30,9 @@ spotbugs: compile
 
 frontend/node_modules: frontend/package-lock.json
 	cd frontend && npm ci
+
+frontend-build: frontend/node_modules
+	cd frontend && npm run build -- --configuration production --base-href "$(BASE_HREF)"
 
 eslint: frontend/node_modules
 	cd frontend && npm run lint
