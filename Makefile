@@ -1,23 +1,29 @@
-# Hier erstellt ihr alle Befehle damit die komplette Entwicklungsumgebung, installiert und gestartet werden kann
-# Die einzelnen Schrite um die Anwedungen zu starten findet ihr im README.md
+.PHONY: test clean compile checkstyle pmd spotbugs eslint linting
 
-.PHONY: test clean
-
+# --- Software Tests (Backend, JaCoCo-Report in backend/target/site/jacoco) ---
 test:
 	mvn -f backend/pom.xml test
 
 clean:
 	mvn -f backend/pom.xml clean
 
-SONAR_HOST_URL ?= http://sonarqube:9000
-SONAR_NETWORK ?= sonar-net
-SONAR_TOKEN ?=
+# --- Linting ---
+compile:
+	mvn -B -f backend/pom.xml compile
 
-.PHONY: coverage linting
+checkstyle:
+	mvn -B -f backend/pom.xml checkstyle:check
 
-coverage:
-	mvn -f backend/pom.xml test
-	mvn -f backend/pom.xml dependency:copy-dependencies -DoutputDirectory=target/dependency
+pmd: compile
+	mvn -B -f backend/pom.xml pmd:check
 
-linting: coverage
-	docker run --rm -e SONAR_HOST_URL="$(SONAR_HOST_URL)" -e SONAR_TOKEN="$(SONAR_TOKEN)" --network $(SONAR_NETWORK) -v "$(CURDIR):/usr/src" sonarsource/sonar-scanner-cli
+spotbugs: compile
+	mvn -B -f backend/pom.xml spotbugs:check
+
+frontend/node_modules: frontend/package-lock.json
+	cd frontend && npm ci
+
+eslint: frontend/node_modules
+	cd frontend && npm run lint
+
+linting: checkstyle pmd spotbugs eslint
