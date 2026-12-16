@@ -1,17 +1,20 @@
 package ch.bbzw.m324.grade_compass.grade;
 
-import java.util.*;
 import java.util.ArrayList;
-import java.util.Map;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class GradeService {
 
-    public static String DEFAULT_COMMENT = "none";
+    private static final String DEFAULT_COMMENT = "none";
+    private static final Logger LOGGER = LoggerFactory.getLogger(GradeService.class);
 
     private GradeRepository repository;
 
@@ -20,15 +23,18 @@ public class GradeService {
     }
 
     public GradeResponse create(CreateGradeRequest request) {
-        System.out.println("Creating grade for subject " + request.subjectId());
+        if (LOGGER.isInfoEnabled()) {
+            LOGGER.info("Creating grade for subject {}", request.subjectId());
+        }
 
         double value = request.value();
 
-        if (value < 1 || value > 6)
+        if (value < 1 || value > 6){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grade must be between 1 and 6");
+        }
 
         Grade grade = new Grade(request.subjectId(), Double.valueOf(Math.round(value * 100) / 100.0));
-        grade.Comment = DEFAULT_COMMENT;
+        grade.setComment(DEFAULT_COMMENT);
 
         grade = repository.save(grade);
 
