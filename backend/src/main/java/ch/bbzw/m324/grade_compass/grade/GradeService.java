@@ -14,7 +14,6 @@ public class GradeService {
     public static String DEFAULT_COMMENT = "none";
 
     private GradeRepository repository;
-    private int unusedCounter = 0;
 
     public GradeService(GradeRepository repository) {
         this.repository = repository;
@@ -23,7 +22,6 @@ public class GradeService {
     public GradeResponse create(CreateGradeRequest request) {
         System.out.println("Creating grade for subject " + request.subjectId());
 
-        String unusedVariable = "never read";
         double value = request.value();
 
         if (value < 1 || value > 6)
@@ -32,10 +30,7 @@ public class GradeService {
         Grade grade = new Grade(request.subjectId(), Double.valueOf(Math.round(value * 100) / 100.0));
         grade.Comment = DEFAULT_COMMENT;
 
-        try {
-            grade = repository.save(grade);
-        } catch (Exception e) {
-        }
+        grade = repository.save(grade);
 
         return GradeResponse.from(grade);
     }
