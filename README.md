@@ -75,7 +75,7 @@ Die Backend-URL steht in [frontend/src/environments/](frontend/src/environments/
 ### 1. Repository klonen
 
 ```bash
-git clone https://gitlab.com/Rajethan-Ranjan/m324-grade-compass.git
+git clone git@github.com:isnteer-sluz/m324-grade-compass.git
 cd m324-grade-compass
 ```
 
@@ -121,21 +121,21 @@ npm start
 
 Das Frontend läuft danach auf <http://localhost:4200>.
 
-## Tests
+## Tests und Linting
+
+Alle Befehle laufen über das [Makefile](Makefile) im Hauptordner (auch in der Pipeline):
 
 ```bash
-# Backend (nutzt eine In-Memory-H2-Datenbank, kein Docker nötig)
-cd backend
-./mvnw test
+make test       # Backend-Tests (H2, kein Docker nötig), JaCoCo-Report in backend/target/site/jacoco/
+make linting    # checkstyle, pmd, spotbugs und eslint
+make -k linting # alle Linter laufen lassen, auch wenn einer fehlschlägt
 
-# Frontend (Vitest)
+# Frontend-Tests (Vitest), noch ohne Make-Target
 cd frontend
 npm test
-
-# Frontend Linting (ESLint, Warnungen brechen den Lauf nicht ab)
-cd frontend
-npm run lint
 ```
+
+Die Konfiguration der Backend-Linter liegt in [backend/config/](backend/config/).
 
 ## Build
 
@@ -148,6 +148,53 @@ cd backend
 cd frontend
 npm run build
 ```
+
+## Pipeline: vereinbarte Namen
+
+Diese Namen gelten für die CI/CD-Pipeline (GitHub Actions). Änderungen nur nach Absprache.
+
+### Make-Targets
+
+| Target | Zweck | Status |
+|---|---|---|
+| `test` | Backend-Tests mit JaCoCo | vorhanden |
+| `clean` | Backend `target/` löschen | vorhanden |
+| `compile` | Backend kompilieren (für PMD, SpotBugs) | vorhanden |
+| `checkstyle` | Checkstyle | vorhanden |
+| `pmd` | PMD | vorhanden |
+| `spotbugs` | SpotBugs mit Find Security Bugs | vorhanden |
+| `eslint` | ESLint (installiert vorher `frontend/node_modules` mit `npm ci`) | vorhanden |
+| `linting` | alle vier Linter | vorhanden |
+| `native-deps`, `native` | Native Image bauen (GraalVM) | Phase 1 |
+| `image` | Docker Image bauen | Phase 1 |
+| `registry-login`, `push` | Image nach ghcr.io hochladen | Phase 1 |
+| `deploy` | Backend per SSH auf dem Server starten | Phase 2 |
+
+### Workflows (`.github/workflows/`)
+
+| Datei | Inhalt | Läuft auf |
+|---|---|---|
+| `unittest.yml` | Backend-Tests | jedem Push |
+| `lint.yml` | Checkstyle, PMD, SpotBugs, ESLint | jedem Push |
+| `image.yml` | Jobs `image` (Native Image bauen, push) und `deploy` | Push und Deploy nur auf `main` |
+| `pages.yml` | Frontend auf GitHub Pages | nur `main` |
+
+### Secrets und Variablen (Settings → Secrets and variables → Actions)
+
+| Name | Art | Inhalt |
+|---|---|---|
+| `SSH_PRIVATE_KEY` | Secret | Private Key der Pipeline (`ci_deploy`) |
+| `SSH_KNOWN_HOSTS` | Secret | Ausgabe von `ssh-keyscan <server>` |
+| `SSH_HOST` | Secret | Adresse des Servers |
+| `SSH_USER` | Secret | Benutzer auf dem Server |
+| `DB_URL` | Variable | JDBC-URL der Datenbank |
+| `DB_USER` | Variable | Datenbank-Benutzer |
+
+`DB_PASSWORD` liegt nur in `~/grade-compass/.env` auf dem Server, nie im Repository oder in GitHub.
+
+### Image
+
+`ghcr.io/isnteer-sluz/m324-grade-compass/backend` mit den Tags `<commit-sha>` und `latest`.
 
 ## SonarQube
 

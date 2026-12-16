@@ -1,0 +1,19 @@
+# Build
+target/
+dist/
+
+# Node
+node_modules/
+
+# Secrets / lokale Umgebung
+.env
+.env.*
+
+# IDE
+.idea/
+*.iml
+/.vscode/
+
+# System
+.DS_Store
+Thumbs.db
